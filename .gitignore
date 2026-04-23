@@ -20,6 +20,8 @@ strawberries/
 *.onnx
 *.engine
 *.ckpt
+!models/
+!models/*.pt
 
 # OS/editor
 .DS_Store

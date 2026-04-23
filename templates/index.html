@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Phytomaps Detector</title>
+    <style>
+      :root {
+        --bg: #f4f7f9;
+        --panel: #ffffff;
+        --ink: #15202b;
+        --muted: #4d5b68;
+        --accent: #007a5a;
+        --border: #d5dee6;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "Segoe UI", Tahoma, sans-serif;
+        background: linear-gradient(160deg, #f4f7f9 0%, #e6eef3 100%);
+        color: var(--ink);
+      }
+
+      .container {
+        max-width: 980px;
+        margin: 32px auto;
+        padding: 0 16px;
+      }
+
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+      }
+
+      h1 {
+        margin: 0 0 8px;
+        font-size: 28px;
+      }
+
+      p {
+        color: var(--muted);
+      }
+
+      form {
+        display: grid;
+        gap: 12px;
+        margin-top: 16px;
+      }
+
+      label {
+        font-weight: 600;
+      }
+
+      input[type="text"],
+      input[type="number"],
+      input[type="file"] {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        font-size: 14px;
+      }
+
+      button {
+        border: 0;
+        background: var(--accent);
+        color: #fff;
+        padding: 11px 16px;
+        border-radius: 10px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .error {
+        margin-top: 14px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: #ffe8e8;
+        color: #8a1f1f;
+        border: 1px solid #ffc4c4;
+      }
+
+      .result {
+        margin-top: 22px;
+      }
+
+      .result img {
+        width: 100%;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+      }
+
+      .stats {
+        margin-top: 14px;
+        padding: 12px;
+        border-radius: 10px;
+        background: #f7fbff;
+        border: 1px solid #d5e6f3;
+      }
+
+      .stats ul {
+        margin: 8px 0 0;
+        padding-left: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <section class="panel">
+        <h1>Phytomaps Detector</h1>
+        <p>Upload an image to run YOLO detection and see annotated results.</p>
+
+        <form method="post" enctype="multipart/form-data">
+          <div>
+            <label for="image">Image</label>
+            <input id="image" name="image" type="file" accept="image/*" required />
+          </div>
+
+          <div>
+            <label for="model_path">Model Path</label>
+            <input
+              id="model_path"
+              name="model_path"
+              type="text"
+              value="{{ model_path }}"
+              placeholder="runs/detect/train2/weights/best.pt"
+            />
+          </div>
+
+          <div>
+            <label for="confidence">Confidence Threshold</label>
+            <input
+              id="confidence"
+              name="confidence"
+              type="number"
+              min="0"
+              max="1"
+              step="0.01"
+              value="{{ confidence }}"
+            />
+          </div>
+
+          <button type="submit">Run Detection</button>
+        </form>
+
+        {% if error %}
+        <div class="error">{{ error }}</div>
+        {% endif %}
+
+        {% if result_image_b64 %}
+        <div class="result">
+          <img src="data:image/jpeg;base64,{{ result_image_b64 }}" alt="Detection result" />
+          <div class="stats">
+            <strong>Total detections: {{ total_detections }}</strong>
+            {% if detections %}
+            <ul>
+              {% for item in detections %}
+              <li>{{ item.label }}: {{ item.count }}</li>
+              {% endfor %}
+            </ul>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,69 +1,75 @@
 ﻿# Phytomaps
 
-YOLO-based strawberry detection project setup.
+Web app for strawberry detection from uploaded images.
 
-This repository is intentionally kept lightweight:
-- Includes project docs and git config only.
-- Excludes heavy files like datasets, virtual environments, training runs, and model weights.
+This repository includes a trained YOLO model, so a new user can clone the repo, install dependencies, run the app, and start detection immediately.
 
-## What To Keep In This Repo
-- `README.md`
-- `.gitignore`
-- Any source scripts you add (for example `train.py`, `predict.py`)
-- Small config files (`.yaml`, `.json`, etc.)
+## Included In Repo
+- `app.py` - Flask backend + YOLO inference
+- `templates/index.html` - Upload UI and detection results page
+- `models/best.pt` - Trained detection model (included)
+- `requirements.txt` - Python dependencies
 
-## What Is Excluded
-- `venv/`
-- `runs/`
-- `strawberries/` (dataset)
-- model weights (`*.pt`, `*.pth`, `*.onnx`, `*.engine`, `*.ckpt`)
+## Quick Start
+### 1. Clone
+```bash
+git clone https://github.com/madarauchiha-095/phytomaps.git
+cd phytomaps
+```
 
-## Prerequisites
-- Python 3.10+ (recommended)
-- Git
-
-## Setup
+### 2. Create Virtual Environment
+Windows:
 ```bash
 python -m venv venv
 venv\Scripts\activate
-pip install --upgrade pip
-pip install ultralytics
 ```
 
-## Expected Local Folder Layout (Not Tracked By Git)
+macOS/Linux:
+```bash
+python3 -m venv venv
+source venv/bin/activate
+```
+
+### 3. Install Dependencies
+```bash
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### 4. Run App
+```bash
+python app.py
+```
+
+Open in browser:
+- `http://127.0.0.1:5000`
+
+## How To Use
+1. Upload an image from the UI.
+2. Keep model path as default (`models/best.pt`) unless you want another model.
+3. Adjust confidence threshold if needed.
+4. Click `Run Detection`.
+
+You will see:
+- Annotated image with bounding boxes
+- Total detections
+- Class-wise detection counts
+
+## Notes
+- Max upload size is 10 MB per image.
+- Large training artifacts and datasets are intentionally ignored by git.
+
+## Project Structure
 ```text
 phytomaps/
-  strawberries/
-    training/
-    validation/
-    test/
-    strawberries.yaml
-  yolo26n.pt         # optional local weight
-  yolov8s.pt         # optional local weight
+  app.py
+  requirements.txt
+  models/
+    best.pt
+  templates/
+    index.html
 ```
 
-## Train
-If your dataset config is at `strawberries/strawberries.yaml`:
-
-```bash
-yolo detect train model=yolov8s.pt data=strawberries/strawberries.yaml epochs=100 imgsz=640
-```
-
-Training outputs are written to `runs/` (ignored by git).
-
-## Predict
-```bash
-yolo detect predict model=runs/detect/train/weights/best.pt source=path/to/image_or_folder
-```
-
-## Evaluate
-```bash
-yolo detect val model=runs/detect/train/weights/best.pt data=strawberries/strawberries.yaml
-```
-
-## Git Workflow (Safe For Small Repo)
-```bash
-git add README.md .gitignore
-git commit -m "docs: add setup and usage guide"
-git push
-```
+## Troubleshooting
+- If model path error appears, verify `models/best.pt` exists.
+- If dependency install fails, confirm Python 3.10+ is installed and virtual environment is activated.
